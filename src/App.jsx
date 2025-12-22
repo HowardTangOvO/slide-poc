@@ -236,8 +236,8 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="header-title">全屏滚动</div>
-        <div className="header-subtitle">GSAP 驱动</div>
+        <div className="header-title">header</div>
+        <div className="header-subtitle">header</div>
       </header>
 
       {SLIDES_DATA.map((slide, index) => (
