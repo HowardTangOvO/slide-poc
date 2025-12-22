@@ -1,0 +1,214 @@
+body {
+  color: white;
+  background: black;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  user-select: none;
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 4rem;
+  z-index: 1000;
+  font-size: 0.875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.header-title {
+  font-weight: 600;
+}
+
+.header-subtitle {
+  opacity: 0.7;
+  font-weight: 300;
+}
+
+/* Section 基础结构 */
+.section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.outer,
+.inner {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 内容区 */
+.content {
+  text-align: center;
+  z-index: 2;
+  padding: 2rem;
+}
+
+.title {
+  font-size: clamp(3rem, 10vw, 8rem);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.05em;
+}
+
+.subtitle {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 300;
+  margin-bottom: 3rem;
+  opacity: 0.9;
+  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hint {
+  font-size: clamp(0.875rem, 2vw, 1.25rem);
+  font-weight: 400;
+  opacity: 0.7;
+  animation: pulse 2s ease-in-out infinite;
+  letter-spacing: 0.1em;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translateY(5px);
+  }
+}
+
+/* 每个 Section 的背景渐变 + 配色 */
+.section-1 .background {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.section-1 .background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.3) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.section-2 .background {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.section-2 .background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(240, 147, 251, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(245, 87, 108, 0.3) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.section-3 .background {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.section-3 .background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(79, 172, 254, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 60%, rgba(0, 242, 254, 0.3) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.section-4 .background {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.section-4 .background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(circle at 40% 30%, rgba(67, 233, 123, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 70% 80%, rgba(56, 249, 215, 0.3) 0%, transparent 50%);
+  z-index: 1;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .header {
+    padding: 1.5rem 2rem;
+    font-size: 0.75rem;
+  }
+
+  .title {
+    font-size: clamp(2rem, 8vw, 4rem);
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .hint {
+    font-size: clamp(0.75rem, 2vw, 1rem);
+  }
+}
+
+/* 性能优化 */
+.outer,
+.inner,
+.background {
+  will-change: transform;
+}
