@@ -20,6 +20,9 @@ function App() {
   const currentRef = useRef(undefined)
   const directionRef = useRef('down')
   const nextRef = useRef(0)
+  const isAnimatingRef = useRef(false)  // 添加动画状态标志
+  const lastActionTimeRef = useRef(0)  // 记录上次动作的时间戳
+  const MIN_INTERVAL = 1250  // 最小间隔时间（与动画时长一致）
 
   const touchRef = useRef({
     startY: 0,
@@ -30,6 +33,8 @@ function App() {
   const slideIn = useCallback(() => {
     const current = currentRef.current
     const next = nextRef.current
+
+    // 注意：isAnimatingRef 已经在 handleDirection 中设置为 true
 
     // 如果不是第一次，设置当前页的 z-index
     if (current !== undefined) {
@@ -49,8 +54,14 @@ function App() {
         ease: 'slow.inOut'
       },
       onComplete: () => {
-        listeningRef.current = true
+        // 重要：先更新 current，最后才解锁状态
+        console.log(`✅ 动画完成: 更新 current 从 ${currentRef.current} 到 ${next}`)
         currentRef.current = next
+        // 重置时间戳为当前时间，确保下次触发必须再等待
+        lastActionTimeRef.current = Date.now()
+        isAnimatingRef.current = false
+        listeningRef.current = true
+        console.log('🔓 解锁状态, 时间戳已重置')
       }
     })
 
@@ -85,6 +96,8 @@ function App() {
     const current = currentRef.current
     const next = nextRef.current
 
+    // 注意：isAnimatingRef 已经在 handleDirection 中设置为 true
+
     gsap.set(sectionsRef.current[current], { zIndex: 1 })
     gsap.set(sectionsRef.current[next], {
       autoAlpha: 1,
@@ -101,10 +114,15 @@ function App() {
         ease: 'slow.inOut'
       },
       onComplete: () => {
-        listeningRef.current = true
-        currentRef.current = next
-        // 重置当前页状态
+        // 重要：先重置状态和更新 current，最后才解锁
+        console.log(`✅ 动画完成: 更新 current 从 ${currentRef.current} 到 ${next}`)
         gsap.set(backgroundsRef.current[current], { yPercent: 0 })
+        currentRef.current = next
+        // 重置时间戳为当前时间，确保下次触发必须再等待
+        lastActionTimeRef.current = Date.now()
+        isAnimatingRef.current = false
+        listeningRef.current = true
+        console.log('🔓 解锁状态, 时间戳已重置')
       }
     })
 
@@ -116,26 +134,42 @@ function App() {
 
   // 处理方向逻辑
   const handleDirection = useCallback(() => {
-    listeningRef.current = false
+    // 如果正在动画中，直接返回，不处理新的滚动事件
+    if (isAnimatingRef.current) {
+      console.log('🚫 阻止：正在动画中')
+      return
+    }
 
     const current = currentRef.current
     const direction = directionRef.current
 
+    console.log(`🎯 触发滑动: 当前=${current}, 方向=${direction}`)
+
+    // 立即锁定状态，防止重复触发
+    listeningRef.current = false
+    isAnimatingRef.current = true
+
     if (direction === 'down') {
       if (current !== SLIDES_DATA.length - 1) {
         nextRef.current = current + 1
+        console.log(`⬇️ 向下: ${current} -> ${nextRef.current}`)
         slideIn()
       } else {
+        // 已经是最后一页，重置状态
+        console.log('⬇️ 已经是最后一页')
         listeningRef.current = true
+        isAnimatingRef.current = false
       }
-    }
-
-    if (direction === 'up') {
+    } else if (direction === 'up') {
       if (current !== 0) {
         nextRef.current = current - 1
+        console.log(`⬆️ 向上: ${current} -> ${nextRef.current}`)
         slideOut()
       } else {
+        // 已经是第一页，重置状态
+        console.log('⬆️ 已经是第一页')
         listeningRef.current = true
+        isAnimatingRef.current = false
       }
     }
   }, [slideIn, slideOut])
@@ -158,19 +192,37 @@ function App() {
     currentRef.current = firstIndex
     nextRef.current = firstIndex
     listeningRef.current = true
+    isAnimatingRef.current = false
+    lastActionTimeRef.current = 0
 
     // 清理函数
     return () => {
       listeningRef.current = false
+      isAnimatingRef.current = false
     }
   }, [])
 
   // 滚轮事件处理
   useEffect(() => {
     const handleWheel = (e) => {
-      if (!listeningRef.current) return
-
       e.preventDefault()
+
+      const now = Date.now()
+      const timeSinceLastAction = now - lastActionTimeRef.current
+
+      // 三重检查：
+      // 1. 必须在监听状态
+      // 2. 不能正在动画
+      // 3. 距离上次动作必须超过最小间隔
+      if (!listeningRef.current || isAnimatingRef.current || timeSinceLastAction < MIN_INTERVAL) {
+        console.log(`🚫 滚轮被阻止: 距上次 ${timeSinceLastAction}ms (需要 ${MIN_INTERVAL}ms)`)
+        return
+      }
+
+      // 记录这次动作的时间
+      lastActionTimeRef.current = now
+      console.log(`⚡ 滚轮通过检查，时间戳=${now}`)
+
       directionRef.current = e.deltaY < 0 ? 'up' : 'down'
       handleDirection()
     }
@@ -182,22 +234,29 @@ function App() {
   // 触摸事件处理
   useEffect(() => {
     const handleTouchStart = (e) => {
-      if (!listeningRef.current) return
+      const now = Date.now()
+      if (!listeningRef.current || isAnimatingRef.current || (now - lastActionTimeRef.current < MIN_INTERVAL)) {
+        return
+      }
       touchRef.current.startY = e.touches[0].clientY
     }
 
     const handleTouchMove = (e) => {
-      if (!listeningRef.current) return
+      if (!listeningRef.current || isAnimatingRef.current) return
       e.preventDefault()
     }
 
     const handleTouchEnd = (e) => {
-      if (!listeningRef.current) return
+      const now = Date.now()
+      if (!listeningRef.current || isAnimatingRef.current || (now - lastActionTimeRef.current < MIN_INTERVAL)) {
+        return
+      }
 
       touchRef.current.endY = e.changedTouches[0].clientY
       const diff = touchRef.current.startY - touchRef.current.endY
 
       if (Math.abs(diff) > 50) {
+        lastActionTimeRef.current = now
         directionRef.current = diff > 0 ? 'down' : 'up'
         handleDirection()
       }
@@ -217,14 +276,19 @@ function App() {
   // 键盘事件处理
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (!listeningRef.current) return
+      const now = Date.now()
+      if (!listeningRef.current || isAnimatingRef.current || (now - lastActionTimeRef.current < MIN_INTERVAL)) {
+        return
+      }
 
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault()
+        lastActionTimeRef.current = now
         directionRef.current = 'down'
         handleDirection()
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault()
+        lastActionTimeRef.current = now
         directionRef.current = 'up'
         handleDirection()
       }
