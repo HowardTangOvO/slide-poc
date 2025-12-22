@@ -1,6 +1,7 @@
 import { useRef, useEffect, useCallback } from 'react'
 import gsap from 'gsap'
 import './App.css'
+import Slide from './components/Slide'
 
 const SLIDES_DATA = [
   { id: 1, title: 'Slide 1', subtitle: '第一个滑块', hint: '向下滚动继续' },
@@ -241,32 +242,15 @@ function App() {
       </header>
 
       {SLIDES_DATA.map((slide, index) => (
-        <section
+        <Slide
           key={slide.id}
-          className={`section section-${slide.id}`}
-          ref={el => sectionsRef.current[index] = el}
-        >
-          <div
-            className="outer"
-            ref={el => outerWrappersRef.current[index] = el}
-          >
-            <div
-              className="inner"
-              ref={el => innerWrappersRef.current[index] = el}
-            >
-              <div
-                className="background"
-                ref={el => backgroundsRef.current[index] = el}
-              >
-                <div className="content">
-                  <h1 className="title">{slide.title}</h1>
-                  <p className="subtitle">{slide.subtitle}</p>
-                  <p className="hint">{slide.hint}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+          slide={slide}
+          index={index}
+          sectionRef={el => sectionsRef.current[index] = el}
+          outerRef={el => outerWrappersRef.current[index] = el}
+          innerRef={el => innerWrappersRef.current[index] = el}
+          backgroundRef={el => backgroundsRef.current[index] = el}
+        />
       ))}
     </div>
   )
